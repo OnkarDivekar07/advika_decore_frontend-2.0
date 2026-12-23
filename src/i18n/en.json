@@ -130,6 +130,11 @@
     "priceRangeError": "Min price cannot be greater than max price."
   },
   "productDetail": {
+    "photoN": "Photo {{n}}",
+    "openPhoto": "View photo full screen",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "photoViewer": "Product photos",
     "imageGallery": "Product images",
     "selectedImageAlt": "Selected product view",
     "viewImageN": "View image {{n}}",

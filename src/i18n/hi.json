@@ -129,6 +129,11 @@
     "priceRangeError": "न्यूनतम कीमत अधिकतम कीमत से अधिक नहीं हो सकती।"
   },
   "productDetail": {
+    "photoN": "फ़ोटो {{n}}",
+    "openPhoto": "फ़ोटो पूरी स्क्रीन पर देखें",
+    "previousPhoto": "पिछली फ़ोटो",
+    "nextPhoto": "अगली फ़ोटो",
+    "photoViewer": "प्रोडक्ट फ़ोटो",
     "imageGallery": "उत्पाद की तस्वीरें",
     "selectedImageAlt": "चयनित उत्पाद दृश्य",
     "viewImageN": "छवि {{n}} देखें",

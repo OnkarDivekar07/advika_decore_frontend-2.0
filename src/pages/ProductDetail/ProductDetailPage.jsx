@@ -18,6 +18,7 @@ import AdvikaHeader from '@/components/Layout/AdvikaHeader';
 import AdvikaFooter from '@/components/Layout/AdvikaFooter';
 import PromiseStrip from '@/components/Shared/PromiseStrip';
 import AdvikaProductCard from '@/components/Product/AdvikaProductCard';
+import ImageLightbox from '@/components/Product/ImageLightbox';
 import { ProductStickyBar } from '@/components/Layout/StickyBar';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
@@ -36,18 +37,9 @@ import { useBrandPhone } from '@/hooks/useBrandPhone';
 
 const TABS = ['description', 'specifications', 'reviews'];
 
-// The gallery's 4-slot media row (Front/Video/Lit/Close-up) — a fixed,
-// always-shown set of angles/media types, independent of how many real
-// photos a product actually has (falls back to the category icon tile
-// per slot, same as the main image area, so the layout is identical
-// whether photography exists yet or not). `imageIndex: null` (Video) has
-// no photo slot at all — it's a distinct media type, not a missing photo.
-const MEDIA_SLOTS = [
-  { key: 'front', label: 'Front', imageIndex: 0 },
-  { key: 'video', label: 'Video', imageIndex: null },
-  { key: 'lit', label: 'Lit', imageIndex: 1 },
-  { key: 'closeup', label: 'Close-up', imageIndex: 2 },
-];
+// Admin allows up to 5 photos per product (backend upload.array('images', 5));
+// the gallery shows exactly the photos that were uploaded, one tile each.
+const MAX_GALLERY_IMAGES = 5;
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -73,7 +65,8 @@ export default function ProductDetailPage() {
   const [isBuyNowPending, setIsBuyNowPending] = useState(false);
   const [isWishlistPending, setIsWishlistPending] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedMediaSlot, setSelectedMediaSlot] = useState(0);
+  // Index of the photo open in the full-screen viewer, or null when closed.
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [imageLoadFailed, setImageLoadFailed] = useState({});
   const [pincode, setPincode] = useState('');
   const { status: pincodeStatus, data: pincodeData, retry: retryPincode } = useServiceabilityCheck(pincode, { debounceMs: 0, enabled: PINCODE_REGEX.test(pincode) });
@@ -113,7 +106,7 @@ export default function ProductDetailPage() {
       setProduct(data);
       setVariantIndex({});
       setSelectedImage(0);
-      setSelectedMediaSlot(0);
+      setLightboxIndex(null);
       setImageLoadFailed({});
       setQuantity(1);
     } catch (err) {
@@ -256,6 +249,8 @@ export default function ProductDetailPage() {
   }
 
   const images = product.images ?? [];
+  // Exactly the photos that were uploaded (blank entries dropped), max 5.
+  const galleryImages = images.filter(Boolean).slice(0, MAX_GALLERY_IMAGES);
   const specs = product.specs && typeof product.specs === 'object' ? Object.entries(product.specs) : [];
   const compatibility = product.compatibility && typeof product.compatibility === 'object' ? product.compatibility : null; // { '24V': ['Tata Signa', ...], '12V': [...] }
   const variantMetaLabel = variantGroups.map((g) => g.options?.[variantIndex[g.label] ?? g.defaultIndex ?? 0]?.label).filter(Boolean).join(' · ');
@@ -304,9 +299,14 @@ export default function ProductDetailPage() {
                 </span>
               )
             ) : (
-              <span className="aa-mono absolute left-[10px] top-[10px] rounded-sm bg-advika-orange px-[7px] py-[4px] text-[10px] font-semibold text-white">
-                {MEDIA_SLOTS[selectedMediaSlot].label}
-              </span>
+              galleryImages.length > 1 && (
+                <span
+                  data-testid="product-detail-photo-counter"
+                  className="aa-mono absolute left-[10px] top-[10px] z-10 rounded-sm bg-advika-orange px-[7px] py-[4px] text-[10px] font-semibold text-white"
+                >
+                  {selectedImage + 1} / {galleryImages.length}
+                </span>
+              )
             )}
             <button
               type="button"
@@ -318,32 +318,25 @@ export default function ProductDetailPage() {
             >
               <Icon name={wishlisted ? 'favorite' : 'favorite_border'} size={19} className={wishlisted ? 'text-advika-orange' : 'text-[#e5e5e5]'} />
             </button>
-            {wattageGroup ? (
-              images[selectedImage] && !imageLoadFailed[images[selectedImage]] ? (
+            {galleryImages[selectedImage] && !imageLoadFailed[galleryImages[selectedImage]] ? (
+              // Tapping the big photo opens it full screen (ImageLightbox).
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(selectedImage)}
+                aria-label={t('productDetail.openPhoto', 'View photo full screen')}
+                data-testid="product-detail-main-image"
+                className="h-full w-full cursor-zoom-in"
+              >
                 <ImageWithFallback
-                  src={images[selectedImage]}
+                  src={galleryImages[selectedImage]}
                   alt=""
                   className="h-full w-full object-contain"
-                  onError={() => setImageLoadFailed((prev) => ({ ...prev, [images[selectedImage]]: true }))}
+                  onError={() => setImageLoadFailed((prev) => ({ ...prev, [galleryImages[selectedImage]]: true }))}
                 />
-              ) : (
-                <Icon name={category?.icon || 'auto_awesome'} size={104} className="text-advika-orange" />
-              )
-            ) : MEDIA_SLOTS[selectedMediaSlot].key === 'video' ? (
-              <Icon name="play_circle" size={104} className="text-advika-orange" />
-            ) : (() => {
-              const src = images[MEDIA_SLOTS[selectedMediaSlot].imageIndex];
-              return src && !imageLoadFailed[src] ? (
-                <ImageWithFallback
-                  src={src}
-                  alt=""
-                  className="h-full w-full object-contain"
-                  onError={() => setImageLoadFailed((prev) => ({ ...prev, [src]: true }))}
-                />
-              ) : (
-                <Icon name={category?.icon || 'auto_awesome'} size={104} className="text-advika-orange" />
-              );
-            })()}
+              </button>
+            ) : (
+              <Icon name={category?.icon || 'auto_awesome'} size={104} className="text-advika-orange" />
+            )}
           </div>
           {wattageGroup ? (
             /* Thumbnails double as the wattage variant selector (README:
@@ -390,31 +383,25 @@ export default function ProductDetailPage() {
               </div>
             )
           ) : (
-            /* Fixed 4-slot media row (Front/Video/Lit/Close-up) — always
-               shown, independent of how many real photos exist yet (each
-               slot falls back to the category icon tile on its own, same
-               as the main image area above). Video has no photo slot; it
-               always shows a play-icon tile, since there's no video
-               playback support yet. Labels sit below the tile, not
-               overlaid — matches the reference gallery's media strip,
-               distinct from the wattage selector's overlaid labels above. */
-            <div className="grid grid-cols-4 gap-[9px]">
-              {MEDIA_SLOTS.map((slot, idx) => {
-                const isSelected = idx === selectedMediaSlot;
-                const src = slot.imageIndex != null ? images[slot.imageIndex] : null;
-                return (
-                  <div key={slot.key} className="flex flex-col items-center gap-[5px]">
+            /* One tile per uploaded photo — 3 photos show 3 tiles, 5 show
+               5. A single photo needs no tile row at all. Tiles keep a
+               fixed width (5-column grid) so 2 photos don't stretch into
+               two giant tiles. */
+            galleryImages.length > 1 && (
+              <div className="grid grid-cols-5 gap-[9px]">
+                {galleryImages.map((src, idx) => {
+                  const isSelected = idx === selectedImage;
+                  return (
                     <button
+                      key={`${idx}-${src}`}
                       type="button"
-                      onClick={() => setSelectedMediaSlot(idx)}
-                      data-testid={`product-detail-media-slot-${slot.key}`}
-                      aria-label={slot.label}
+                      onClick={() => setSelectedImage(idx)}
+                      data-testid={`product-detail-photo-${idx}`}
+                      aria-label={t('productDetail.photoN', 'Photo {{n}}', { n: idx + 1 })}
                       aria-pressed={isSelected}
-                      className={`flex h-[60px] w-full items-center justify-center rounded bg-advika-ink ${isSelected ? 'border-2 border-advika-orange' : 'border-2 border-advika-border-dark'}`}
+                      className={`flex h-[60px] w-full items-center justify-center overflow-hidden rounded bg-advika-ink ${isSelected ? 'border-2 border-advika-orange' : 'border-2 border-advika-border-dark'}`}
                     >
-                      {slot.key === 'video' ? (
-                        <Icon name="play_circle" size={28} className="text-advika-orange" />
-                      ) : src && !imageLoadFailed[src] ? (
+                      {!imageLoadFailed[src] ? (
                         <ImageWithFallback
                           src={src}
                           alt=""
@@ -425,13 +412,21 @@ export default function ProductDetailPage() {
                         <Icon name={category?.icon || 'auto_awesome'} size={28} className="text-advika-orange" />
                       )}
                     </button>
-                    <span className={`text-[9px] font-semibold ${isSelected ? 'text-advika-orange-dark' : 'text-advika-grey600'}`}>
-                      {slot.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )
+          )}
+          {lightboxIndex !== null && (
+            <ImageLightbox
+              images={galleryImages}
+              startIndex={lightboxIndex}
+              onClose={(lastIndex) => {
+                // Leave the page showing whichever photo was last viewed.
+                if (!wattageGroup) setSelectedImage(lastIndex);
+                setLightboxIndex(null);
+              }}
+            />
           )}
         </div>
 

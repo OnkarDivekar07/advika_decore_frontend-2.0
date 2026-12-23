@@ -129,6 +129,11 @@
     "priceRangeError": "किमान किंमत कमाल किमतीपेक्षा जास्त असू शकत नाही."
   },
   "productDetail": {
+    "photoN": "फोटो {{n}}",
+    "openPhoto": "फोटो पूर्ण स्क्रीनवर पहा",
+    "previousPhoto": "मागील फोटो",
+    "nextPhoto": "पुढील फोटो",
+    "photoViewer": "प्रॉडक्ट फोटो",
     "imageGallery": "उत्पादनाची छायाचित्रे",
     "selectedImageAlt": "निवडलेले उत्पादन दृश्य",
     "viewImageN": "छायाचित्र {{n}} पहा",
