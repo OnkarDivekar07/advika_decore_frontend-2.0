@@ -29,6 +29,7 @@ import { getDeliveryConfig } from '@/services/shippingService';
 import {
   FREE_DELIVERY_THRESHOLD as DEFAULT_FREE_DELIVERY_THRESHOLD,
   DELIVERY_CHARGE as DEFAULT_DELIVERY_CHARGE,
+  COD_FEE as DEFAULT_COD_FEE,
 } from '@/config/pricing';
 
 const PricingContext = createContext(null);
@@ -41,6 +42,7 @@ export function PricingProvider({ children }) {
   const [config, setConfig] = useState({
     freeDeliveryThreshold: DEFAULT_FREE_DELIVERY_THRESHOLD,
     deliveryCharge: DEFAULT_DELIVERY_CHARGE,
+    codFee: DEFAULT_COD_FEE,
   });
   // True once a real backend response has been applied — lets a caller
   // that actually cares about the distinction (vs. just rendering
@@ -66,6 +68,7 @@ export function PricingProvider({ children }) {
           setConfig({
             freeDeliveryThreshold: data.freeDeliveryThreshold,
             deliveryCharge: data.deliveryCharge,
+            codFee: typeof data.codFee === "number" ? data.codFee : DEFAULT_COD_FEE,
           });
         }
         setIsLoaded(true);
@@ -93,6 +96,7 @@ export function PricingProvider({ children }) {
     () => ({
       freeDeliveryThreshold: config.freeDeliveryThreshold,
       deliveryCharge: config.deliveryCharge,
+      codFee: config.codFee,
       calculateDeliveryCharge,
       isLoaded,
     }),

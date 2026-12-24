@@ -13,15 +13,18 @@ import { toast } from 'react-toastify';
 import Icon from '@/components/Shared/Icon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCheckout } from '@/contexts/CheckoutContext';
+import { usePricing } from '@/contexts/PricingContext';
 import { handleError } from '@/utils/errorHandler';
 import CheckoutDarkSummary from '@/components/Checkout/CheckoutDarkSummary';
 import OrderConflictsNotice from '@/components/Checkout/OrderConflictsNotice';
 import PaymentStatusNotice from '@/components/Checkout/PaymentStatusNotice';
 import { formatPrice } from '@/utils/productUtils';
 
+// feeBodyKey: the line shown instead of bodyKey while the backend charges a
+// flat COD fee (usePricing().codFee > 0) — online is pitched as saving it.
 const METHODS = [
-  { id: 'online', icon: 'bolt', titleKey: 'advika.checkout.upiTitle', bodyKey: 'advika.checkout.upiBody' },
-  { id: 'cod', icon: 'payments', titleKey: 'advika.checkout.codTitle', bodyKey: 'advika.checkout.codBody' },
+  { id: 'online', icon: 'bolt', titleKey: 'advika.checkout.upiTitle', bodyKey: 'advika.checkout.upiBody', feeBodyKey: 'advika.checkout.onlineNoFee' },
+  { id: 'cod', icon: 'payments', titleKey: 'advika.checkout.codTitle', bodyKey: 'advika.checkout.codBody', feeBodyKey: 'advika.checkout.codFeeBody' },
 ];
 
 export default function PaymentPage() {
@@ -33,6 +36,10 @@ export default function PaymentPage() {
     canProceedToReview, canProceedToPayment, canPay, conflicts, refreshDraftOrder,
     isRestoring, goToStep, paymentMethod: method, setPaymentMethod: setMethod,
   } = useCheckout();
+  // Flat COD charge, straight from the backend (GET /api/shipping/delivery-config).
+  // The backend adds it to the order itself when a COD order is placed — this
+  // only previews it so the customer sees the real COD total before confirming.
+  const { codFee } = usePricing();
 
   const [isRefreshingOrder, setIsRefreshingOrder] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState(null);
@@ -90,6 +97,7 @@ export default function PaymentPage() {
   if (!draftOrder || !canProceedToPayment) return null;
 
   const total = draftOrder.total ?? 0;
+  const codTotal = total + (codFee > 0 ? codFee : 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -125,7 +133,7 @@ export default function PaymentPage() {
                 <Icon name={m.icon} size={22} className={selected ? 'text-advika-orange' : 'text-advika-grey600'} />
                 <span>
                   <span className={`block text-[14px] font-bold ${selected ? 'text-advika-orange-darker2' : 'text-advika-chrome'}`}>{t(m.titleKey)}</span>
-                  <span className="block text-[11.5px] leading-[1.35] text-advika-grey700">{t(m.bodyKey)}</span>
+                  <span className="block text-[11.5px] leading-[1.35] text-advika-grey700">{codFee > 0 ? t(m.feeBodyKey, { amount: formatPrice(codFee) }) : t(m.bodyKey)}</span>
                 </span>
               </label>
             );
@@ -135,13 +143,13 @@ export default function PaymentPage() {
           <div className="mt-3 flex items-start gap-[9px] rounded-[3px] border border-advika-success-border bg-advika-success-tint p-3">
             <Icon name="payments" size={18} className="text-advika-success" />
             <p className="text-[12px] leading-[1.5] text-advika-success-dark">
-              {t('advika.checkout.codNote', { amount: formatPrice(total) })}
+              {t('advika.checkout.codNote', { amount: formatPrice(codTotal) })}
             </p>
           </div>
         )}
       </div>
 
-      <CheckoutDarkSummary order={draftOrder} />
+      <CheckoutDarkSummary order={draftOrder} codFee={method === 'cod' ? codFee : 0} />
 
       <div className="flex gap-[10px]">
         <button

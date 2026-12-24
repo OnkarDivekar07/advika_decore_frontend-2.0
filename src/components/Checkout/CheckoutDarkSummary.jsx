@@ -11,14 +11,19 @@ import { useTranslation } from 'react-i18next';
 import { formatPrice } from '@/utils/productUtils';
 import { usePricing } from '@/contexts/PricingContext';
 
-export default function CheckoutDarkSummary({ order }) {
+// `codFee` (optional): previews the flat COD charge on a draft order while
+// Cash on Delivery is selected. A placed COD order already carries its own
+// `order.codFee`, included in `order.total` by the backend — that always wins.
+export default function CheckoutDarkSummary({ order, codFee: previewCodFee = 0 }) {
   const { t } = useTranslation();
   const { freeDeliveryThreshold } = usePricing();
   if (!order) return null;
   const items = order.orderItems ?? [];
   const subtotal = order.subtotal ?? 0;
   const deliveryCharge = order.deliveryCharge ?? 0;
-  const total = order.total ?? 0;
+  const placedCodFee = order.codFee ?? 0;
+  const codFee = placedCodFee > 0 ? placedCodFee : Math.max(0, previewCodFee || 0);
+  const total = (order.total ?? 0) + (placedCodFee > 0 ? 0 : codFee);
 
   return (
     <div className="flex flex-col gap-[14px] rounded bg-advika-near-black p-[18px]">
@@ -55,6 +60,12 @@ export default function CheckoutDarkSummary({ order }) {
           <p className="text-[12px] font-semibold text-advika-orange">
             {t('advika.cartPage.freeDeliveryNudge', 'Add ₹{{amount}} more for free delivery', { amount: formatPrice(freeDeliveryThreshold - subtotal) })}
           </p>
+        )}
+        {codFee > 0 && (
+          <div className="flex items-baseline justify-between" data-testid="checkout-summary-cod-charge">
+            <span className="text-[12.5px] text-advika-grey600">{t('advika.checkout.codCharge', 'COD charge')}</span>
+            <span className="aa-mono text-[13px] text-advika-grey400">₹{formatPrice(codFee)}</span>
+          </div>
         )}
       </div>
       <div className="flex items-center justify-between border-t border-advika-border-dark pt-[11px]">

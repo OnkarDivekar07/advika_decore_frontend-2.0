@@ -16,6 +16,9 @@
 // backend-fetched values (falling back to these only until they load).
 export const FREE_DELIVERY_THRESHOLD = 499;
 export const DELIVERY_CHARGE = 49;
+// Flat Cash-on-Delivery charge — fallback only; the live value comes from
+// the backend (COD_FEE) via usePricing().codFee.
+export const COD_FEE = 40;
 
 /**
  * Fallback-only version of the backend's calculateDeliveryCharge, using the

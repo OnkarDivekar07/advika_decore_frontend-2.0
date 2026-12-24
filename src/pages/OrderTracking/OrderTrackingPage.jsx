@@ -303,6 +303,18 @@ export default function OrderTrackingPage() {
               </div>
             );
           })}
+          {(order.deliveryCharge ?? 0) > 0 && (
+            <div className="flex items-center justify-between border-t border-advika-divider-light pt-2 text-[12.5px] text-advika-grey700">
+              <span>{t('advika.cartPage.shipping')}</span>
+              <span className="aa-mono">₹{formatPrice(order.deliveryCharge)}</span>
+            </div>
+          )}
+          {(order.codFee ?? 0) > 0 && (
+            <div className="flex items-center justify-between pt-1 text-[12.5px] text-advika-grey700" data-testid="order-tracking-cod-charge">
+              <span>{t('advika.checkout.codCharge', 'COD charge')}</span>
+              <span className="aa-mono">₹{formatPrice(order.codFee)}</span>
+            </div>
+          )}
           <div className="mt-2 flex items-center justify-between border-t border-advika-border-light pt-3">
             <span className="text-[14px] font-bold text-advika-chrome">{t('advika.tracking.orderTotal', 'Order Total')}</span>
             <span className="aa-mono text-[18px] font-semibold text-advika-chrome">₹{formatPrice(order.total ?? 0)}</span>
