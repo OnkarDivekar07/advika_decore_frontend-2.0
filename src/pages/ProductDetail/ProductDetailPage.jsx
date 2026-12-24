@@ -34,6 +34,7 @@ import { buildProductPath, htmlToMetaDescription, buildAbsoluteUrl } from '@/seo
 import { buildProductJsonLd } from '@/seo/structuredData';
 import { getVoltageInfo, getCategoryByLabel, getVehicleIcon } from '@/config/advikaAuto';
 import { useBrandPhone } from '@/hooks/useBrandPhone';
+import QuantityInput from '@/components/Product/QuantityInput';
 
 const TABS = ['description', 'specifications', 'reviews'];
 
@@ -537,7 +538,14 @@ export default function ProductDetailPage() {
               <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} data-testid="product-detail-quantity-decrease" aria-label={t('cart.decreaseQuantity', 'Decrease quantity')} className="flex w-[42px] items-center justify-center border-r border-advika-border-light">
                 <Icon name="remove" size={18} className="text-advika-grey900" />
               </button>
-              <span className="aa-mono flex min-w-[42px] items-center justify-center text-[16px] font-semibold" data-testid="product-detail-quantity-value">{quantity}</span>
+              <QuantityInput
+                value={quantity}
+                max={maxSelectableQuantity}
+                onCommit={setQuantity}
+                ariaLabel={t('productDetail.quantity', 'Quantity')}
+                testId="product-detail-quantity-value"
+                className="w-[52px] text-[16px] font-semibold"
+              />
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))}
@@ -772,6 +780,8 @@ export default function ProductDetailPage() {
         price={`₹${formatPrice(activeVariantPrice * quantity) ?? activeVariantPrice * quantity}`}
         mrp={hasDiscount ? `₹${formatPrice(activeVariantMrp * quantity)}` : null}
         quantity={quantity}
+        maxQuantity={maxSelectableQuantity}
+        onQuantityChange={setQuantity}
         onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
         onIncrease={() => setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))}
         canIncrease={quantity < maxSelectableQuantity}

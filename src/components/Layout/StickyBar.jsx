@@ -6,6 +6,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@/components/Shared/Icon';
+import QuantityInput from '@/components/Product/QuantityInput';
 import { useCart } from '@/contexts/CartContext';
 import { useBrandPhone } from '@/hooks/useBrandPhone';
 
@@ -79,6 +80,8 @@ export function ProductStickyBar({
   price,
   mrp,
   quantity,
+  maxQuantity,
+  onQuantityChange,
   onDecrease,
   onIncrease,
   canIncrease = true,
@@ -109,7 +112,18 @@ export function ProductStickyBar({
           <button type="button" onClick={onDecrease} aria-label={t('cart.decreaseQuantity', 'Decrease quantity')} className="flex h-10 w-10 items-center justify-center border-r border-[#333]">
             <Icon name="remove" size={17} className="text-[#e5e5e5]" />
           </button>
-          <span className="aa-mono flex h-10 min-w-[42px] items-center justify-center text-[15px] font-semibold text-white">{quantity}</span>
+          {onQuantityChange ? (
+            <QuantityInput
+              value={quantity}
+              max={maxQuantity}
+              onCommit={onQuantityChange}
+              ariaLabel={t('productDetail.quantity', 'Quantity')}
+              testId="product-detail-sticky-quantity-value"
+              className="h-10 w-[50px] text-[15px] font-semibold text-white"
+            />
+          ) : (
+            <span className="aa-mono flex h-10 min-w-[42px] items-center justify-center text-[15px] font-semibold text-white">{quantity}</span>
+          )}
           <button type="button" onClick={onIncrease} disabled={!canIncrease} aria-label={t('cart.increaseQuantity', 'Increase quantity')} className="flex h-10 w-10 items-center justify-center border-l border-[#333] disabled:opacity-40">
             <Icon name="add" size={17} className="text-[#e5e5e5]" />
           </button>

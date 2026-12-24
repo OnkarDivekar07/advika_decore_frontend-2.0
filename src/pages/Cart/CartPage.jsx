@@ -22,6 +22,7 @@ import { getLocalized as getLocalizedI18n } from '@/utils/i18nUtils';
 import { getCategoryByLabel, getVoltageInfo } from '@/config/advikaAuto';
 import { useBrandPhone } from '@/hooks/useBrandPhone';
 import { buildProductPath } from '@/seo/seoUtils';
+import QuantityInput from '@/components/Product/QuantityInput';
 
 export default function CartPage() {
   const { t, i18n } = useTranslation();
@@ -207,7 +208,14 @@ export default function CartPage() {
                           <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={t('cart.decreaseQuantity', 'Decrease quantity')} data-testid={`cart-item-decrease-${item.id}`} className="flex w-9 items-center justify-center border-r border-advika-border-light">
                             <Icon name="remove" size={17} className="text-advika-grey900" />
                           </button>
-                          <span className="aa-mono flex min-w-[38px] items-center justify-center text-[14px] font-semibold" data-testid={`cart-item-quantity-${item.id}`}>{item.quantity}</span>
+                          <QuantityInput
+                            value={item.quantity}
+                            max={typeof item.stock === 'number' && item.stock > 0 ? item.stock : undefined}
+                            onCommit={(next) => updateQuantity(item.id, next)}
+                            ariaLabel={t('productDetail.quantity', 'Quantity')}
+                            testId={`cart-item-quantity-${item.id}`}
+                            className="w-[46px] text-[14px] font-semibold"
+                          />
                           <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={t('cart.increaseQuantity', 'Increase quantity')} data-testid={`cart-item-increase-${item.id}`} className="flex w-9 items-center justify-center border-l border-advika-border-light">
                             <Icon name="add" size={17} className="text-advika-grey900" />
                           </button>
