@@ -14,6 +14,7 @@ import AdvikaFooter from '@/components/Layout/AdvikaFooter';
 import PromiseStrip from '@/components/Shared/PromiseStrip';
 import { StickyActionBar } from '@/components/Layout/StickyBar';
 import { useCart } from '@/contexts/CartContext';
+import { usePricing } from '@/contexts/PricingContext';
 import { useAuthGate } from '@/contexts/AuthGateContext';
 import { fetchProducts } from '@/services/productsService';
 import { getStockInfo, formatPrice } from '@/utils/productUtils';
@@ -27,9 +28,11 @@ export default function CartPage() {
   const navigate = useNavigate();
   const { requireAuth } = useAuthGate();
   const { tel: BRAND_PHONE_TEL } = useBrandPhone();
+  const { freeDeliveryThreshold } = usePricing();
   const {
     items: cartItems,
     subtotal,
+    deliveryCharge,
     total,
     addItem,
     updateQuantity,
@@ -246,8 +249,17 @@ export default function CartPage() {
                 )}
                 <div className="flex items-baseline justify-between text-[13px] text-advika-grey800">
                   <span>{t('advika.cartPage.shipping')}</span>
-                  <span className="aa-mono text-[12px] font-semibold text-advika-success">{t('advika.cartPage.free', 'FREE')}</span>
+                  {deliveryCharge > 0 ? (
+                    <span className="aa-mono text-[13.5px] text-advika-grey900">₹{formatPrice(deliveryCharge) ?? deliveryCharge}</span>
+                  ) : (
+                    <span className="aa-mono text-[12px] font-semibold text-advika-success">{t('advika.cartPage.free', 'FREE')}</span>
+                  )}
                 </div>
+                {deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
+                  <p className="text-[12px] font-semibold text-advika-orange-dark">
+                    {t('advika.cartPage.freeDeliveryNudge', 'Add ₹{{amount}} more for free delivery', { amount: formatPrice(freeDeliveryThreshold - subtotal) ?? freeDeliveryThreshold - subtotal })}
+                  </p>
+                )}
               </div>
               <div className="flex items-baseline justify-between border-t border-advika-border-light pt-3">
                 <span className="text-[16px] font-bold text-advika-chrome">{t('advika.cartPage.total', 'Total')}</span>

@@ -313,7 +313,7 @@
     },
     "ticker": {
       "cod": "CASH ON DELIVERY",
-      "shipping": "FREE SHIPPING ABOVE ₹999",
+      "shipping": "FREE DELIVERY ON ORDERS OF ₹499 OR MORE",
       "delivery": "DELIVERY IN 3-4 DAYS"
     },
     "battery": { "12V": "single battery", "24V": "double battery" },
@@ -427,7 +427,7 @@
     "product": {
       "bestSeller": "BEST SELLER",
       "reviewsCount": "({{count}} reviews)",
-      "taxesShipping": "Inclusive of all taxes · Free shipping",
+      "taxesShipping": "Inclusive of all taxes · Free delivery on orders of ₹499 or more",
       "deliversToArea": "Delivers to your area?",
       "pincodePlaceholder": "Enter 6-digit pincode",
       "check": "CHECK",
@@ -467,6 +467,7 @@
       "productDiscount": "Product Discount",
       "shipping": "Shipping",
       "free": "FREE",
+      "freeDeliveryNudge": "Add ₹{{amount}} more for free delivery",
       "total": "Total",
       "proceed": "PROCEED TO CHECKOUT",
       "continueShopping": "Continue Shopping",
@@ -482,7 +483,7 @@
       "add": "ADD",
       "promiseCodBody": "Pay when it arrives",
       "promiseShipping": "Fast Shipping",
-      "promiseShippingBody": "3-4 days, free",
+      "promiseShippingBody": "3-4 days",
       "promiseGstBody": "Genuine parts"
     },
     "login": {
@@ -633,7 +634,7 @@
       "emptyTitle": "No saved items yet",
       "emptyBody": "Tap the heart on any product to save it here and come back to it later.",
       "browseProducts": "BROWSE PRODUCTS",
-      "promiseShipping": "Free 3-4 day shipping",
+      "promiseShipping": "3-4 day delivery",
       "promiseGst": "GST bill"
     }
   }

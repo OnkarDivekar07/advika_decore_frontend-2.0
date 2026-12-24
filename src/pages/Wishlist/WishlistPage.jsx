@@ -204,7 +204,7 @@ export default function WishlistPage() {
                 compact
                 items={[
                   { icon: 'payments', title: t('advika.promise.cod', 'Cash on Delivery') },
-                  { icon: 'local_shipping', title: t('advika.wishlistPage.promiseShipping', 'Free 3-4 day shipping') },
+                  { icon: 'local_shipping', title: t('advika.wishlistPage.promiseShipping', '3-4 day delivery') },
                   { icon: 'receipt_long', title: t('advika.wishlistPage.promiseGst', 'GST bill') },
                 ]}
               />

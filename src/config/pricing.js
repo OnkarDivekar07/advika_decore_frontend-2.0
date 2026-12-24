@@ -14,7 +14,7 @@
 // the backend. Nothing should import these directly for a real
 // calculation; use `usePricing()` instead, which returns the live
 // backend-fetched values (falling back to these only until they load).
-export const FREE_DELIVERY_THRESHOLD = 600;
+export const FREE_DELIVERY_THRESHOLD = 499;
 export const DELIVERY_CHARGE = 49;
 
 /**

@@ -181,7 +181,7 @@ export default function ReviewPage() {
                 <Icon name="event_available" size={18} className="text-advika-orange-dark" />
                 <div>
                   <p className="text-[12.5px] font-semibold text-advika-orange-darker2">{deliveryLabel}</p>
-                  <p className="aa-label text-[11px] text-advika-orange-darker">{t('advika.checkout.freeShipping', 'FREE SHIPPING')}</p>
+                  <p className="aa-label text-[11px] text-advika-orange-darker">{(draftOrder.deliveryCharge ?? 0) > 0 ? `${t('advika.cartPage.shipping')}: ₹${formatPrice(draftOrder.deliveryCharge)}` : t('advika.checkout.freeShipping', 'FREE SHIPPING')}</p>
                 </div>
               </div>
             )}

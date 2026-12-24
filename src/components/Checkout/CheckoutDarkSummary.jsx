@@ -9,9 +9,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatPrice } from '@/utils/productUtils';
+import { usePricing } from '@/contexts/PricingContext';
 
 export default function CheckoutDarkSummary({ order }) {
   const { t } = useTranslation();
+  const { freeDeliveryThreshold } = usePricing();
   if (!order) return null;
   const items = order.orderItems ?? [];
   const subtotal = order.subtotal ?? 0;
@@ -49,6 +51,11 @@ export default function CheckoutDarkSummary({ order }) {
             </>
           )}
         </div>
+        {deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
+          <p className="text-[12px] font-semibold text-advika-orange">
+            {t('advika.cartPage.freeDeliveryNudge', 'Add ₹{{amount}} more for free delivery', { amount: formatPrice(freeDeliveryThreshold - subtotal) })}
+          </p>
+        )}
       </div>
       <div className="flex items-center justify-between border-t border-advika-border-dark pt-[11px]">
         <span className="text-[15px] font-bold text-white">{t('checkout.total', 'Total')}</span>

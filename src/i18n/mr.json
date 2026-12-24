@@ -312,7 +312,7 @@
     },
     "ticker": {
       "cod": "कॅश ऑन डिलिव्हरी",
-      "shipping": "₹999 वरील मोफत शिपिंग",
+      "shipping": "₹499 किंवा त्याहून अधिकच्या ऑर्डरवर मोफत डिलिव्हरी",
       "delivery": "3-4 दिवसांत डिलिव्हरी"
     },
     "battery": { "12V": "एक बॅटरी", "24V": "दोन बॅटरी" },
@@ -426,7 +426,7 @@
     "product": {
       "bestSeller": "बेस्ट सेलर",
       "reviewsCount": "({{count}} रिव्ह्यूज)",
-      "taxesShipping": "सर्व कर समाविष्ट · मोफत शिपिंग",
+      "taxesShipping": "सर्व कर समाविष्ट · ₹499 किंवा त्याहून अधिकच्या ऑर्डरवर मोफत डिलिव्हरी",
       "deliversToArea": "तुमच्या भागात डिलिव्हरी होते का?",
       "pincodePlaceholder": "6 अंकी पिनकोड टाका",
       "check": "तपासा",
@@ -466,6 +466,7 @@
       "productDiscount": "प्रॉडक्ट सूट",
       "shipping": "शिपिंग",
       "free": "मोफत",
+      "freeDeliveryNudge": "मोफत डिलिव्हरीसाठी आणखी ₹{{amount}} चे सामान जोडा",
       "total": "एकूण",
       "proceed": "चेकआउटसाठी पुढे जा",
       "continueShopping": "खरेदी सुरू ठेवा",
@@ -481,7 +482,7 @@
       "add": "टाका",
       "promiseCodBody": "वस्तू मिळल्यावर पैसे",
       "promiseShipping": "जलद डिलिव्हरी",
-      "promiseShippingBody": "3-4 दिवस, फ्री",
+      "promiseShippingBody": "3-4 दिवस",
       "promiseGstBody": "अस्सल माल"
     },
     "login": {
@@ -631,7 +632,7 @@
       "emptyTitle": "अजून काहीच सेव्ह नाही",
       "emptyBody": "कोणत्याही प्रॉडक्टवरील हृदय दाबा, ते येथे सेव्ह होईल.",
       "browseProducts": "प्रॉडक्ट पाहा",
-      "promiseShipping": "फ्री 3-4 दिवस डिलिव्हरी",
+      "promiseShipping": "3-4 दिवसांत डिलिव्हरी",
       "promiseGst": "GST बिल"
     }
   }

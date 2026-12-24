@@ -312,7 +312,7 @@
     },
     "ticker": {
       "cod": "कैश ऑन डिलीवरी",
-      "shipping": "₹999 से ऊपर मुफ़्त शिपिंग",
+      "shipping": "₹499 या उससे ज़्यादा के ऑर्डर पर मुफ़्त डिलीवरी",
       "delivery": "3-4 दिनों में डिलीवरी"
     },
     "battery": { "12V": "एक बैटरी", "24V": "दो बैटरी" },
@@ -426,7 +426,7 @@
     "product": {
       "bestSeller": "बेस्ट सेलर",
       "reviewsCount": "({{count}} समीक्षाएं)",
-      "taxesShipping": "सभी टैक्स शामिल · मुफ़्त शिपिंग",
+      "taxesShipping": "सभी टैक्स शामिल · ₹499 या उससे ज़्यादा के ऑर्डर पर मुफ़्त डिलीवरी",
       "deliversToArea": "क्या आपके क्षेत्र में डिलीवरी होती है?",
       "pincodePlaceholder": "6 अंकों का पिनकोड डालें",
       "check": "जांचें",
@@ -466,6 +466,7 @@
       "productDiscount": "प्रोडक्ट छूट",
       "shipping": "शिपिंग",
       "free": "मुफ़्त",
+      "freeDeliveryNudge": "मुफ़्त डिलीवरी के लिए ₹{{amount}} का और सामान जोड़ें",
       "total": "कुल राशि",
       "proceed": "चेकआउट पर जाएं",
       "continueShopping": "खरीदारी जारी रखें",
@@ -481,7 +482,7 @@
       "add": "जोड़ें",
       "promiseCodBody": "सामान मिलने पर पैसे",
       "promiseShipping": "तेज़ डिलीवरी",
-      "promiseShippingBody": "3-4 दिन, फ्री",
+      "promiseShippingBody": "3-4 दिन",
       "promiseGstBody": "असली माल"
     },
     "login": {
@@ -631,7 +632,7 @@
       "emptyTitle": "अभी कुछ सेव नहीं है",
       "emptyBody": "किसी भी प्रोडक्ट पर दिल दबाएं, वह यहां सेव हो जाएगा।",
       "browseProducts": "प्रोडक्ट देखें",
-      "promiseShipping": "फ्री 3-4 दिन डिलीवरी",
+      "promiseShipping": "3-4 दिन में डिलीवरी",
       "promiseGst": "GST बिल"
     }
   }
