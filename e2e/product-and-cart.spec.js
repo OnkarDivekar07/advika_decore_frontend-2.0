@@ -86,7 +86,8 @@ test.describe('Cart', () => {
       (res) => res.url().includes('/api/cart') && res.request().method() === 'PUT'
     );
     await page.getByTestId(`cart-item-increase-${PRODUCT_1.id}`).click();
-    await expect(page.getByTestId(`cart-item-quantity-${PRODUCT_1.id}`)).toHaveText('2');
+    // The quantity is a typeable box (an <input>), so check its value.
+    await expect(page.getByTestId(`cart-item-quantity-${PRODUCT_1.id}`)).toHaveValue('2');
     await persisted;
 
     // 'domcontentloaded' rather than the default 'load': this Vite dev
@@ -96,7 +97,7 @@ test.describe('Cart', () => {
     // re-rendered DOM content, which is the real signal this test cares
     // about.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId(`cart-item-quantity-${PRODUCT_1.id}`)).toHaveText('2', { timeout: 10000 });
+    await expect(page.getByTestId(`cart-item-quantity-${PRODUCT_1.id}`)).toHaveValue('2', { timeout: 10000 });
   });
 
   test('removing the only item empties the cart', async ({ page }) => {

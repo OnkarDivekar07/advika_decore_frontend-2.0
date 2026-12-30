@@ -42,6 +42,7 @@ export default function CartPage() {
     isSyncing,
     loadError,
     retryLoadCart,
+    clearBuyNow,
   } = useCart();
   const [isRetrying, setIsRetrying] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -351,7 +352,8 @@ export default function CartPage() {
         <StickyActionBar eyebrow={t('checkout.total', 'Total')} value={`₹${formatPrice(cartPayable) ?? cartPayable}`}>
           <button
             type="button"
-            onClick={() => requireAuth(() => navigate('/checkout'))}
+            // Checking out the cart ends any earlier, unfinished Buy Now.
+            onClick={() => { clearBuyNow(); requireAuth(() => navigate('/checkout')); }}
             disabled={hasUnavailableItem}
             data-testid="cart-sticky-proceed-to-checkout-button"
             className="aa-tracking flex h-[52px] w-full items-center justify-center gap-2 rounded bg-advika-orange text-[13.5px] font-bold text-white disabled:opacity-50"

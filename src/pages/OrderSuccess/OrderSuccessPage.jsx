@@ -33,7 +33,7 @@ export default function OrderSuccessPage() {
   const { orderId } = useParams();
   const location = useLocation();
   const { justPlaced } = location.state || {};
-  const { retryLoadCart } = useCart();
+  const { retryLoadCart, clearBuyNow } = useCart();
 
   const [state, setState] = useState('loading');
   const [order, setOrder] = useState(null);
@@ -76,6 +76,7 @@ export default function OrderSuccessPage() {
 
   useEffect(() => {
     if (!justPlaced) return;
+    clearBuyNow(); // a placed Buy Now order is finished — back to normal cart checkout
     retryLoadCart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justPlaced]);

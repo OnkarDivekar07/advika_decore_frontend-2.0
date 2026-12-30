@@ -96,6 +96,35 @@ export const mergeCartItems = (backendRows, guestItems) => {
     .map(([productId, quantity]) => ({ productId, quantity }));
 };
 
+// Login merge: fold the guest cart (what the customer just picked, before
+// verifying their number) into their account cart. Unlike mergeCartItems
+// (additive — still used for the tiny mid-sync delta below), a product in
+// BOTH carts takes the guest quantity rather than old + new, so leftover
+// quantities from an earlier visit can't silently inflate the bill. Every
+// quantity is capped at known stock (live backend stock first, else the
+// guest row's) and out-of-stock items are dropped, so one over-stock line
+// can't make the backend reject the whole cart.
+// eslint-disable-next-line react-refresh/only-export-components -- exported separately for unit testing, not a component
+export const mergeGuestCartForLogin = (backendRows, guestItems) => {
+  const merged = new Map(
+    backendRows.map((row) => [
+      row.productId,
+      { quantity: row.quantity, stock: typeof row.product?.stock === 'number' ? row.product.stock : null },
+    ])
+  );
+  for (const item of guestItems) {
+    const existing = merged.get(item.id);
+    const stock = existing?.stock ?? (typeof item.stock === 'number' ? item.stock : null);
+    merged.set(item.id, { quantity: item.quantity, stock });
+  }
+  return Array.from(merged.entries())
+    .map(([productId, { quantity, stock }]) => ({
+      productId,
+      quantity: stock === null ? quantity : Math.min(quantity, Math.max(stock, 0)),
+    }))
+    .filter(({ quantity }) => quantity > 0);
+};
+
 // What changed in the guest cart between the snapshot syncGuestCartToBackend
 // started with and a later re-read of localStorage — i.e. only the part an
 // already-issued merge/save hasn't accounted for yet. Only increases count:
@@ -231,9 +260,21 @@ export function CartProvider({ children }) {
         }
       } else if (guestItems.length > 0) {
         const { items: backendRows } = await cartService.getCart();
-        const mergedPayload = mergeCartItems(backendRows, guestItems);
+        const mergedPayload = mergeGuestCartForLogin(backendRows, guestItems);
         if (mergedPayload.length > 0) {
           await cartService.saveCart(mergedPayload);
+        }
+        const wasCapped = guestItems.some((item) => {
+          const sent = mergedPayload.find((row) => row.productId === item.id);
+          return !sent || sent.quantity < item.quantity;
+        });
+        if (wasCapped) {
+          toast.info(
+            i18n.t(
+              'cart.guestRevalidated',
+              "We've updated your cart to match current prices and availability."
+            )
+          );
         }
         // Set the marker BEFORE attempting the clear: if the clear fails
         // (or throws), we still know the merge already succeeded server-side,

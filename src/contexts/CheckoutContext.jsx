@@ -37,8 +37,13 @@ const CheckoutContext = createContext(null);
 // eslint-disable-next-line react-refresh/only-export-components -- provider and constant are intentionally colocated
 export const STEPS = ['address', 'review', 'payment'];
 
-export function CheckoutProvider({ children }) {
+// `buyNow` ({ productId, quantity } or null): a separate, Flipkart-style
+// Buy Now checkout — every draft order built here is for just that product
+// (the backend ignores the cart, and leaves it untouched after payment).
+export function CheckoutProvider({ children, buyNow = null }) {
   const navigate = useNavigate();
+  const buyNowRef = useRef(buyNow);
+  buyNowRef.current = buyNow;
 
   // Read once, synchronously, before any effects run — this is what makes
   // isRestoring's initial value (below) accurate on the very first render,
@@ -141,7 +146,7 @@ export function CheckoutProvider({ children }) {
     setDraftStatus('loading');
     setDraftError(null);
     try {
-      const order = await orderService.createOrUpdateDraftOrder(addressId, couponCode);
+      const order = await orderService.createOrUpdateDraftOrder(addressId, couponCode, buyNowRef.current);
       // Out-of-order-response guard: selectAddress fires this for whichever
       // address was just clicked, synchronously updating selectedAddressId
       // first so the picker highlights instantly — but the network call

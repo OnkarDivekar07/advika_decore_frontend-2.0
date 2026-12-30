@@ -48,7 +48,7 @@ test.describe('Checkout guards', () => {
   });
 });
 
-test.describe('Checkout — Cash on Delivery journey', () => {
+test.describe('Checkout — prepaid journey (COD switched off)', () => {
   test.beforeEach(async ({ page }) => {
     await installDefaultMocks(page);
     await loginAs(page);
@@ -73,7 +73,7 @@ test.describe('Checkout — Cash on Delivery journey', () => {
   // already-valid selection — see ReviewPage.jsx's guard effect comment.
   // ---------------------------------------------------------------------
 
-  test('full COD checkout: address -> review -> payment -> order confirmation', async ({ page }) => {
+  test('full checkout: address -> review -> payment offers only Pay Online (no Cash on Delivery)', async ({ page }) => {
     await page.goto('/products');
     await page.getByTestId(`product-card-add-to-cart-${PRODUCT_1.id}`).click();
 
@@ -89,15 +89,14 @@ test.describe('Checkout — Cash on Delivery journey', () => {
     await page.getByTestId('review-proceed-to-payment-button').click();
 
     await page.waitForURL(/\/checkout\/payment$/, { timeout: 15000 });
-    // Payment method defaults to 'online' (CheckoutContext's paymentMethod
-    // state) — switch to Cash on Delivery before placing the order.
-    await page.getByTestId('payment-method-cod').check({ force: true });
+    // COD is switched off on the storefront (COD_ENABLED in
+    // src/config/pricing.js): only Pay Online is offered, already selected,
+    // and nothing on the page mentions Cash on Delivery.
+    await expect(page.getByTestId('payment-method-online')).toBeChecked();
+    await expect(page.getByTestId('payment-method-cod')).toHaveCount(0);
+    await expect(page.getByText(/cash on delivery/i)).toHaveCount(0);
     await expect(page.getByTestId('payment-place-order-button')).toBeEnabled();
-    await page.getByTestId('payment-place-order-button').click();
-
-    await page.waitForURL(/\/order\/success\//, { timeout: 15000 });
-    await expect(page.getByTestId('order-success-track-order-link')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/pay .* in cash when it's delivered/i)).toBeVisible();
+    await expect(page.getByTestId('payment-place-order-button')).toContainText(/2,?499/);
   });
 
   test('the payment step offers an online payment option (not completed — Razorpay is an external host this suite can\'t reach)', async ({ page }) => {

@@ -30,6 +30,7 @@ import {
   FREE_DELIVERY_THRESHOLD as DEFAULT_FREE_DELIVERY_THRESHOLD,
   DELIVERY_CHARGE as DEFAULT_DELIVERY_CHARGE,
   COD_FEE as DEFAULT_COD_FEE,
+  FREE_DELIVERY_ENABLED,
 } from '@/config/pricing';
 
 const PricingContext = createContext(null);
@@ -87,8 +88,16 @@ export function PricingProvider({ children }) {
     };
   }, []);
 
+  // Delivery is the Speed Post charge the backend adds to the draft order at
+  // checkout (by weight + pincode), so the cart preview never prices it —
+  // same as the backend's own cart summary (deliveryChargedAtCheckout).
   const calculateDeliveryCharge = useCallback(
-    (subtotal) => (subtotal >= config.freeDeliveryThreshold ? 0 : config.deliveryCharge),
+    (subtotal) =>
+      !FREE_DELIVERY_ENABLED
+        ? 0
+        : subtotal >= config.freeDeliveryThreshold
+          ? 0
+          : config.deliveryCharge,
     [config]
   );
 

@@ -22,7 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import * as cartService from '@/services/cartService';
 import { getProductsByIds } from '@/services/productsService';
 import { toast } from 'react-toastify';
-import { CartProvider, useCart, mergeCartItems } from '@/contexts/CartContext';
+import { CartProvider, useCart, mergeCartItems, mergeGuestCartForLogin } from '@/contexts/CartContext';
 
 function wrapper({ children }) {
   return <CartProvider>{children}</CartProvider>;
@@ -78,6 +78,53 @@ afterEach(() => {
   // waitFor() calls (which poll on real timers) until Vitest's own
   // per-test timeout.
   vi.useRealTimers();
+});
+
+describe('mergeGuestCartForLogin (pure) — login merge', () => {
+  it('keeps the quantity just chosen for a product in both carts, not old + new (37 old + 25 new = 25)', () => {
+    expect(
+      mergeGuestCartForLogin(
+        [{ productId: 'cap', quantity: 37, product: { stock: 80 } }],
+        [{ id: 'cap', quantity: 25, stock: 80 }]
+      )
+    ).toEqual([{ productId: 'cap', quantity: 25 }]);
+  });
+
+  it('keeps other items already in the account cart', () => {
+    expect(
+      mergeGuestCartForLogin(
+        [{ productId: 'horn', quantity: 1, product: { stock: 5 } }],
+        [{ id: 'cap', quantity: 26, stock: 80 }]
+      )
+    ).toEqual([
+      { productId: 'horn', quantity: 1 },
+      { productId: 'cap', quantity: 26 },
+    ]);
+  });
+
+  it('caps at live backend stock so the merge can never be rejected for stock', () => {
+    expect(
+      mergeGuestCartForLogin(
+        [{ productId: 'cap', quantity: 62, product: { stock: 80 } }],
+        [{ id: 'cap', quantity: 90, stock: 200 }]
+      )
+    ).toEqual([{ productId: 'cap', quantity: 80 }]);
+  });
+
+  it('caps at the guest row stock when the account cart does not have the item', () => {
+    expect(mergeGuestCartForLogin([], [{ id: 'cap', quantity: 99, stock: 80 }])).toEqual([
+      { productId: 'cap', quantity: 80 },
+    ]);
+  });
+
+  it('drops an out-of-stock item instead of failing the whole cart', () => {
+    expect(
+      mergeGuestCartForLogin(
+        [{ productId: 'gone', quantity: 2, product: { stock: 0 } }],
+        [{ id: 'cap', quantity: 3, stock: 80 }]
+      )
+    ).toEqual([{ productId: 'cap', quantity: 3 }]);
+  });
 });
 
 describe('mergeCartItems (pure)', () => {
@@ -352,7 +399,8 @@ describe('guest -> backend cart merge on login', () => {
     const { result } = renderHook(() => useCart(), { wrapper });
     await waitFor(() => expect(result.current.isSyncing).toBe(false));
 
-    expect(cartService.saveCart).toHaveBeenCalledWith([{ productId: 'p1', quantity: 3 }]);
+    // Same product in both carts: the guest quantity (2) wins — not 1 + 2.
+    expect(cartService.saveCart).toHaveBeenCalledWith([{ productId: 'p1', quantity: 2 }]);
     expect(result.current.isBackend).toBe(true);
     expect(window.localStorage.getItem('cart')).toBeNull();
   });

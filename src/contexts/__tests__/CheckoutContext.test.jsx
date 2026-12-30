@@ -64,6 +64,21 @@ beforeEach(() => {
   orderService.getOrderById.mockResolvedValue(draftOrder());
 });
 
+describe('separate Buy Now', () => {
+  it('builds every draft for just the Buy Now product', async () => {
+    const buyNow = { productId: 'cap', quantity: 10 };
+    const buyNowWrapper = ({ children }) => <CheckoutProvider buyNow={buyNow}>{children}</CheckoutProvider>;
+    const { result } = renderHook(() => useCheckout(), { wrapper: buyNowWrapper });
+    await waitFor(() => expect(result.current.isRestoring).toBe(false));
+
+    await act(async () => {
+      await result.current.selectAddress('addr1');
+    });
+
+    expect(orderService.createOrUpdateDraftOrder).toHaveBeenCalledWith('addr1', null, buyNow);
+  });
+});
+
 describe('address selection -> draft order', () => {
   it('starts with nothing selected and payment unreachable', async () => {
     const { result } = renderHook(() => useCheckout(), { wrapper });
@@ -82,7 +97,8 @@ describe('address selection -> draft order', () => {
       await result.current.selectAddress('addr1');
     });
 
-    expect(orderService.createOrUpdateDraftOrder).toHaveBeenCalledWith('addr1', null);
+    // Normal cart checkout: no Buy Now item.
+    expect(orderService.createOrUpdateDraftOrder).toHaveBeenCalledWith('addr1', null, null);
     expect(result.current.draftOrder.total).toBe(1500);
     expect(result.current.canProceedToReview).toBe(true);
     expect(result.current.canProceedToPayment).toBe(false); // not reviewed yet

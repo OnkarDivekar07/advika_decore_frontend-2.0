@@ -13,12 +13,15 @@ import apiClient from '@/utils/apiClient';
  *
  * @param {string} selectedAddressId
  * @param {string|null} [couponCode]
+ * @param {{productId: string, quantity: number}|null} [buyNow] - Buy Now: build the
+ *   order from just this product (the cart is ignored and left untouched)
  * @returns {Promise<object>} the full draft order, including orderItems (with product)
  */
-export const createOrUpdateDraftOrder = async (selectedAddressId, couponCode = null) => {
+export const createOrUpdateDraftOrder = async (selectedAddressId, couponCode = null, buyNow = null) => {
   const { data } = await apiClient.post('/api/order', {
     selectedAddressId,
     ...(couponCode ? { couponCode } : {}),
+    ...(buyNow ? { buyNow } : {}),
   });
   return data.data;
 };

@@ -222,6 +222,7 @@
     "loadingShipment": "Checking shipment status…",
     "shipmentPending": "We'll share tracking details once your order ships.",
     "shipmentCheckFailed": "Couldn't load shipment status.",
+    "cartSyncFailed": "We couldn't update your cart. Please check your cart before checking out.",
     "refreshShipment": "Refresh shipment status",
     "estimatedDelivery": "Estimated delivery",
     "trackingId": "Tracking ID",

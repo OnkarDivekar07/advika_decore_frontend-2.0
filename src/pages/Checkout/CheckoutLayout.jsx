@@ -4,8 +4,8 @@
 // internal state, per the handoff's own build note. All draft-order /
 // BuyNowFold logic below is unchanged from before the reskin — only the
 // header/stepper markup is new.
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Icon from '@/components/Shared/Icon';
 import Seo from '@/components/Shared/Seo';
@@ -14,52 +14,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { CheckoutProvider } from '@/contexts/CheckoutContext';
 import Spinner from '@/components/Shared/Spinner';
-import { handleError } from '@/utils/errorHandler';
 
 const STEPS = ['address', 'review', 'payment'];
-
-function BuyNowFold({ children }) {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { buyNowItem, clearBuyNow, addItem } = useCart();
-  const foldedRef = useRef(false);
-  const [isFolding, setIsFolding] = useState(
-    searchParams.get('mode') === 'buyNow' && !!buyNowItem
-  );
-
-  useEffect(() => {
-    const isBuyNow = searchParams.get('mode') === 'buyNow';
-    if (!isBuyNow || !buyNowItem || foldedRef.current) {
-      setIsFolding(false);
-      return;
-    }
-    foldedRef.current = true;
-    (async () => {
-      try {
-        await addItem(
-          { id: buyNowItem.id, name: buyNowItem.name, price: buyNowItem.price, images: [buyNowItem.image] },
-          buyNowItem.quantity
-        );
-        clearBuyNow();
-      } catch (error) {
-        handleError(error, "Couldn't start checkout with this item. Please try again.");
-        navigate('/cart', { replace: true });
-      } finally {
-        setIsFolding(false);
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (isFolding) {
-    return (
-      <div className="flex justify-center py-24">
-        <Spinner size={40} />
-      </div>
-    );
-  }
-  return children;
-}
 
 function StepIndicator() {
   const { t } = useTranslation();
@@ -97,7 +53,18 @@ export default function CheckoutLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, isRestoring } = useAuth();
-  const { items: cartItems, isSyncing } = useCart();
+  const { items: cartItems, isSyncing, isBackend, loadError, retryLoadCart, buyNowItem } = useCart();
+  // Separate, Flipkart-style Buy Now: set by the product page's Buy Now
+  // button (and cleared by the cart page's "Proceed to checkout" and once
+  // the order is placed). While set, checkout is for just this product —
+  // the backend builds the order without the cart and leaves the cart
+  // untouched after payment.
+  const buyNowProductId = buyNowItem?.id;
+  const buyNowQuantity = buyNowItem?.quantity;
+  const buyNow = useMemo(
+    () => (buyNowProductId ? { productId: buyNowProductId, quantity: buyNowQuantity } : null),
+    [buyNowProductId, buyNowQuantity]
+  );
 
   useEffect(() => {
     if (!isRestoring && !isAuthenticated) {
@@ -149,13 +116,30 @@ export default function CheckoutLayout() {
         <StepIndicator />
       </div>
 
-      <CheckoutProvider>
-        <BuyNowFold>
-          {isSyncing ? (
-            <div className="flex justify-center py-24">
-              <Spinner size={40} />
-            </div>
-          ) : cartItems.length === 0 ? (
+      {/* Checkout bills the ACCOUNT cart on the backend, so nothing below may
+          run until the guest cart has actually been merged into it — while
+          signed in but still in guest mode (the merge is about to start /
+          running) we wait, and if the merge failed we stop here instead of
+          billing a different cart from the one the customer was looking at. */}
+      {loadError && !buyNow ? (
+        <div className="flex flex-col items-center gap-4 px-6 py-16 text-center" data-testid="checkout-cart-sync-error">
+          <p className="text-advika-grey700">{t('checkout.cartSyncFailed', "We couldn't update your cart. Please check your cart before checking out.")}</p>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => retryLoadCart()} className="h-11 border border-advika-grey400 px-5 text-[13px] font-semibold text-advika-chrome">
+              {t('buttons.retry', 'Retry')}
+            </button>
+            <button type="button" onClick={() => navigate('/cart')} className="h-11 bg-advika-orange px-6 text-[13px] font-bold text-white">
+              {t('cart.title', 'Your Cart')}
+            </button>
+          </div>
+        </div>
+      ) : isSyncing || (!isBackend && !loadError) ? (
+        <div className="flex justify-center py-24" data-testid="checkout-cart-syncing">
+          <Spinner size={40} />
+        </div>
+      ) : (
+      <CheckoutProvider buyNow={buyNow}>
+          {!buyNow && cartItems.length === 0 ? (
             <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
               <p className="text-advika-grey700">{t('checkout.emptyCart', "Your cart is empty — there's nothing to check out.")}</p>
               <button type="button" onClick={() => navigate('/cart')} className="h-11 bg-advika-orange px-6 text-[13px] font-bold text-white">
@@ -167,8 +151,8 @@ export default function CheckoutLayout() {
               <Outlet />
             </div>
           )}
-        </BuyNowFold>
       </CheckoutProvider>
+      )}
     </div>
   );
 }
