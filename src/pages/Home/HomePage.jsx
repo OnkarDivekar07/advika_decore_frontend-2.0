@@ -10,7 +10,6 @@ import SlideMenu from '@/components/Layout/SlideMenu';
 import AdvikaFooter from '@/components/Layout/AdvikaFooter';
 import LanguageModal from '@/components/Layout/LanguageModal';
 import { LandingStickyBar } from '@/components/Layout/StickyBar';
-import WhatsAppStrip from '@/components/Shared/WhatsAppStrip';
 import HomeHero from '@/components/Home/HomeHero';
 import AdvikaProductCard from '@/components/Product/AdvikaProductCard';
 import { fetchProducts } from '@/services/productsService';
@@ -28,30 +27,6 @@ const TICKER_ITEMS = [
   { i18nKey: 'advika.ticker.cod', contentKey: 'ticker.cod' },
   { i18nKey: 'advika.ticker.shipping', contentKey: 'ticker.shipping' },
   { i18nKey: 'advika.ticker.delivery', contentKey: 'ticker.delivery' },
-];
-
-// `contentKey` prefix is the admin-editable SiteContent row pair
-// (`{contentKey}.title` / `{contentKey}.body`); titleKey/bodyKey are the
-// existing static translations used as a fallback (see TICKER_ITEMS).
-const TRUST_ITEMS = [
-  { icon: 'payments', contentKey: 'trust.cod', titleKey: 'advika.landing.trustCod', bodyKey: 'advika.landing.trustCodBody' },
-  { icon: 'local_shipping', contentKey: 'trust.shipping', titleKey: 'advika.landing.trustShipping', bodyKey: 'advika.landing.trustShippingBody' },
-  { icon: 'receipt_long', contentKey: 'trust.genuine', titleKey: 'advika.landing.trustGenuine', bodyKey: 'advika.landing.trustGenuineBody' },
-  { icon: 'support_agent', contentKey: 'trust.help', titleKey: 'advika.landing.trustHelp', bodyKey: 'advika.landing.trustHelpBody' },
-];
-
-// Illustrative only — no backend endpoint surfaces a curated "top
-// reviews" list yet (see prisma/schema.prisma's Review model, which is
-// per-product, not a homepage feed). Kept small and clearly a
-// placeholder rather than invented at a scale that would misrepresent
-// real review volume. Name/vehicle/city fields double as each review's
-// fallback text AND as static defaults for the admin-editable
-// `reviews.{n}.*` SiteContent rows — an admin can rewrite these to real
-// reviews once collected, without a code change.
-const SAMPLE_REVIEWS = [
-  { id: 1, name: 'Ramesh Patil', meta: 'Tata Signa 4825 · Pune', rating: 5, text: 'Lights are bright and the fitting was easy. Parcel came well packed.' },
-  { id: 2, name: 'Suresh Yadav', meta: 'Ashok Leyland 1616 · Nashik', rating: 5, text: 'Genuine parts with proper GST bill. Delivery took 3 days as promised.' },
-  { id: 3, name: 'Vikas Chauhan', meta: 'Mahindra Bolero Pik-Up · Nagpur', rating: 4, text: 'Good quality horn set. Support answered in Hindi over call, very helpful.' },
 ];
 
 export default function HomePage() {
@@ -236,80 +211,6 @@ export default function HomePage() {
                     {t('homepage.noProducts', 'No products in this category.')}
                   </p>
                 )}
-          </div>
-        </section>
-
-        {/* WhatsApp fitment strip */}
-        <div className="px-4" data-testid="landing-whatsapp-strip">
-          <WhatsAppStrip
-            title={getText('whatsapp.title', i18n.language, t('advika.whatsapp.title', 'Not sure what fits your truck?'))}
-            subtitle={getText('whatsapp.subtitle', i18n.language, t('advika.whatsapp.subtitle', 'Send your vehicle model on WhatsApp — reply in 10 minutes'))}
-            cta={getText('whatsapp.cta', i18n.language, t('advika.whatsapp.cta', 'CHAT'))}
-          />
-        </div>
-
-        {/* Trust grid */}
-        <section className="grid grid-cols-2 gap-x-[14px] gap-y-5 bg-advika-off-white px-4 pb-[30px] pt-[26px]">
-          {TRUST_ITEMS.map((item) => (
-            <div key={item.icon} className="flex items-start gap-[10px]">
-              <Icon name={item.icon} size={24} className="mt-0.5 shrink-0 text-advika-orange" />
-              <div className="flex flex-col gap-1">
-                <span className="text-[13px] font-bold leading-[1.3] text-advika-chrome" data-testid={`landing-trust-${item.contentKey}-title`}>
-                  {getText(`${item.contentKey}.title`, i18n.language, t(item.titleKey))}
-                </span>
-                <span className="text-[11.5px] leading-[1.45] text-advika-grey800" data-testid={`landing-trust-${item.contentKey}-body`}>
-                  {getText(`${item.contentKey}.body`, i18n.language, t(item.bodyKey))}
-                </span>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Driver reviews */}
-        <section className="border-t border-advika-border-light bg-white px-4 pb-[34px] pt-[30px]">
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <h2 className="aa-section-title text-advika-chrome" data-testid="landing-reviews-title">
-              {getText('reviews.title', i18n.language, t('advika.landing.reviewsTitle', 'Driver reviews'))}
-            </h2>
-            <div className="text-right">
-              <div className="font-archivoBlack text-[28px] leading-none text-advika-orange" data-testid="landing-reviews-score">
-                {getText('reviews.score', i18n.language, '4.9')}★
-              </div>
-              <div className="aa-mono pt-1 text-[9.5px] text-advika-grey700" data-testid="landing-reviews-count">
-                {getText('reviews.ratingCount', i18n.language, t('advika.landing.ratingCount', '12,400 ratings'))}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            {SAMPLE_REVIEWS.map((review) => {
-              const rating = Number(getText(`reviews.${review.id}.rating`, i18n.language, String(review.rating))) || review.rating;
-              return (
-                <div key={review.id} className="flex flex-col gap-3 border border-advika-border-light p-4" data-testid={`landing-review-${review.id}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] tracking-[.22em] text-[#fbbf24]">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
-                    <span className="aa-mono flex items-center gap-1 text-[9px] font-semibold text-advika-success">
-                      <Icon name="verified" size={14} /> VERIFIED
-                    </span>
-                  </div>
-                  <p className="text-[13.5px] leading-[1.6] text-advika-grey900" data-testid={`landing-review-${review.id}-text`}>
-                    {getText(`reviews.${review.id}.text`, i18n.language, review.text)}
-                  </p>
-                  <div className="flex items-center gap-[10px] border-t border-advika-border-light pt-3">
-                    <span className="aa-mono flex h-9 w-9 items-center justify-center rounded-full bg-advika-orange-tint3 text-[10px] font-semibold text-advika-orange-dark">
-                      {getText(`reviews.${review.id}.name`, i18n.language, review.name)[0]}
-                    </span>
-                    <div>
-                      <div className="text-[13px] font-bold text-advika-chrome" data-testid={`landing-review-${review.id}-name`}>
-                        {getText(`reviews.${review.id}.name`, i18n.language, review.name)}
-                      </div>
-                      <div className="aa-mono pt-0.5 text-[10px] text-advika-grey700" data-testid={`landing-review-${review.id}-meta`}>
-                        {getText(`reviews.${review.id}.meta`, i18n.language, review.meta)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </section>
 
