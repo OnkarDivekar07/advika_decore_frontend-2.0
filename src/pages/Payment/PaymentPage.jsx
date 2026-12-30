@@ -19,6 +19,7 @@ import CheckoutDarkSummary from '@/components/Checkout/CheckoutDarkSummary';
 import OrderConflictsNotice from '@/components/Checkout/OrderConflictsNotice';
 import PaymentStatusNotice from '@/components/Checkout/PaymentStatusNotice';
 import { formatPrice } from '@/utils/productUtils';
+import { COD_ENABLED } from '@/config/pricing';
 
 // feeBodyKey: the line shown instead of bodyKey while the backend charges a
 // flat COD fee (usePricing().codFee > 0) — online is pitched as saving it.
@@ -26,6 +27,9 @@ const METHODS = [
   { id: 'online', icon: 'bolt', titleKey: 'advika.checkout.upiTitle', bodyKey: 'advika.checkout.upiBody', feeBodyKey: 'advika.checkout.onlineNoFee' },
   { id: 'cod', icon: 'payments', titleKey: 'advika.checkout.codTitle', bodyKey: 'advika.checkout.codBody', feeBodyKey: 'advika.checkout.codFeeBody' },
 ];
+
+// COD is switched off for now — see COD_ENABLED in src/config/pricing.js.
+const VISIBLE_METHODS = METHODS.filter((m) => COD_ENABLED || m.id !== 'cod');
 
 export default function PaymentPage() {
   const { t } = useTranslation();
@@ -39,12 +43,19 @@ export default function PaymentPage() {
   // Flat COD charge, straight from the backend (GET /api/shipping/delivery-config).
   // The backend adds it to the order itself when a COD order is placed — this
   // only previews it so the customer sees the real COD total before confirming.
-  const { codFee } = usePricing();
+  const { codFee: backendCodFee } = usePricing();
+  // With COD hidden there is no COD fee to preview or to pitch online against.
+  const codFee = COD_ENABLED ? backendCodFee : 0;
 
   const [isRefreshingOrder, setIsRefreshingOrder] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState(null);
 
   useEffect(() => { goToStep('payment'); }, [goToStep]);
+
+  // A checkout restored from an earlier session may still have COD selected.
+  useEffect(() => {
+    if (!COD_ENABLED && method === 'cod') setMethod('online');
+  }, [method, setMethod]);
 
   useEffect(() => {
     if (isRestoring) return;
@@ -110,7 +121,7 @@ export default function PaymentPage() {
           <h2 className="text-[15px] font-bold text-advika-chrome">{t('advika.checkout.paymentMethod', 'Payment Method')}</h2>
         </div>
         <div className="flex flex-col gap-[10px]">
-          {METHODS.map((m) => {
+          {VISIBLE_METHODS.map((m) => {
             const selected = method === m.id;
             return (
               <label
@@ -139,7 +150,7 @@ export default function PaymentPage() {
             );
           })}
         </div>
-        {method === 'cod' && (
+        {COD_ENABLED && method === 'cod' && (
           <div className="mt-3 flex items-start gap-[9px] rounded-[3px] border border-advika-success-border bg-advika-success-tint p-3">
             <Icon name="payments" size={18} className="text-advika-success" />
             <p className="text-[12px] leading-[1.5] text-advika-success-dark">

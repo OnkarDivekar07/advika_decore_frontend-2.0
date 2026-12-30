@@ -21,6 +21,7 @@ import {
   STATUS_ERROR,
 } from '@/features/products/hooks/useProductListing';
 import { CATEGORIES, getCategoryByLabel } from '@/config/advikaAuto';
+import { COD_ENABLED } from '@/config/pricing';
 
 export default function ProductListingPage() {
   const { t } = useTranslation();
@@ -269,6 +270,7 @@ export default function ProductListingPage() {
               </button>
             </>
           )}
+          {COD_ENABLED && (
           <button
             type="button"
             onClick={toggleCodOnly}
@@ -280,6 +282,7 @@ export default function ProductListingPage() {
           >
             <Icon name="payments" size={15} /> {t('advika.categoryPage.codOnly', 'COD only')}
           </button>
+          )}
           <button
             type="button"
             onClick={toggleUnder3000}

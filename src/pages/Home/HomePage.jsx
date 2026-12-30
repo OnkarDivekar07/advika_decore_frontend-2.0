@@ -49,7 +49,7 @@ const TRUST_ITEMS = [
 // `reviews.{n}.*` SiteContent rows — an admin can rewrite these to real
 // reviews once collected, without a code change.
 const SAMPLE_REVIEWS = [
-  { id: 1, name: 'Ramesh Patil', meta: 'Tata Signa 4825 · Pune', rating: 5, text: 'Lights are bright and the fitting was easy. COD made it simple to trust a new shop.' },
+  { id: 1, name: 'Ramesh Patil', meta: 'Tata Signa 4825 · Pune', rating: 5, text: 'Lights are bright and the fitting was easy. Parcel came well packed.' },
   { id: 2, name: 'Suresh Yadav', meta: 'Ashok Leyland 1616 · Nashik', rating: 5, text: 'Genuine parts with proper GST bill. Delivery took 3 days as promised.' },
   { id: 3, name: 'Vikas Chauhan', meta: 'Mahindra Bolero Pik-Up · Nagpur', rating: 4, text: 'Good quality horn set. Support answered in Hindi over call, very helpful.' },
 ];

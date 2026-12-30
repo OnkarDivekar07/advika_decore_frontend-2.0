@@ -296,8 +296,8 @@
       "marathi": "मराठी"
     },
     "promise": {
-      "cod": "Cash on Delivery",
-      "codBody": "Pay when it reaches you",
+      "cod": "Secure Payment",
+      "codBody": "UPI, cards & net banking",
       "shipping": "Fast Shipping",
       "shippingBody": "Delivered in 3-4 days",
       "gst": "GST Bill",
@@ -312,8 +312,8 @@
       "cta": "CHAT"
     },
     "ticker": {
-      "cod": "CASH ON DELIVERY",
-      "shipping": "FREE DELIVERY ON ORDERS OF ₹499 OR MORE",
+      "cod": "SECURE ONLINE PAYMENT",
+      "shipping": "DELIVERY ACROSS INDIA BY SPEED POST",
       "delivery": "DELIVERY IN 3-4 DAYS"
     },
     "battery": { "12V": "single battery", "24V": "double battery" },
@@ -380,8 +380,8 @@
       "bestSellers": "Best sellers",
       "reviewsTitle": "Driver reviews",
       "ratingCount": "12,400 ratings",
-      "trustCod": "Cash on delivery",
-      "trustCodBody": "Pay when it reaches you",
+      "trustCod": "Secure payment",
+      "trustCodBody": "UPI, cards & net banking",
       "trustShipping": "Fast shipping",
       "trustShippingBody": "Delivered in 3-4 days",
       "trustGenuine": "Genuine parts, GST bill",
@@ -432,7 +432,7 @@
     "product": {
       "bestSeller": "BEST SELLER",
       "reviewsCount": "({{count}} reviews)",
-      "taxesShipping": "Inclusive of all taxes · Free delivery on orders of ₹499 or more",
+      "taxesShipping": "Inclusive of all taxes · Delivery charge added at checkout",
       "deliversToArea": "Delivers to your area?",
       "pincodePlaceholder": "Enter 6-digit pincode",
       "check": "CHECK",
@@ -459,7 +459,7 @@
       "addedToCart": "ADDED TO CART",
       "tabReviewsCount": "Reviews ({{count}})",
       "pinGood": "Yes — we deliver to {{pincode}}",
-      "pinEta": "Arrives in 3-4 days · Cash on Delivery available",
+      "pinEta": "Ships by India Post Speed Post",
       "alsoLike1": "YOU MAY ALSO",
       "alsoLike2": "LIKE",
       "promiseShippingCompact": "3-4 Day Shipping"
@@ -473,6 +473,7 @@
       "shipping": "Shipping",
       "free": "FREE",
       "freeDeliveryNudge": "Add ₹{{amount}} more for free delivery",
+      "deliveryAtCheckout": "Added at checkout",
       "total": "Total",
       "proceed": "PROCEED TO CHECKOUT",
       "continueShopping": "Continue Shopping",
@@ -486,7 +487,7 @@
       "backToShop": "BACK TO SHOP",
       "summary": "Order Summary",
       "add": "ADD",
-      "promiseCodBody": "Pay when it arrives",
+      "promiseCodBody": "UPI, cards & net banking",
       "promiseShipping": "Fast Shipping",
       "promiseShippingBody": "3-4 days",
       "promiseGstBody": "Genuine parts"
@@ -580,6 +581,7 @@
       "codTitle": "Cash on Delivery",
       "codBody": "Pay when delivered",
       "onlineNoFee": "No extra charge · Save ₹{{amount}}",
+      "speedPostNote": "India Post Speed Post · by weight · GST included",
       "codFeeBody": "+₹{{amount}} COD charge",
       "codCharge": "COD charge",
       "upiIdLabel": "UPI ID",
@@ -603,8 +605,8 @@
       "orderProgress": "Order Progress",
       "stage": {
         "placed": { "title": "Order Placed", "body": "We received your order and confirmed the fitment for your vehicle." },
-        "packed": { "title": "Packed", "body": "Items checked, bubble-wrapped and boxed at our Ahmedabad warehouse." },
-        "shipped": { "title": "Shipped", "body": "Handed to Delhivery Surface. Left Ahmedabad hub." },
+        "packed": { "title": "Packed", "body": "Items checked, bubble-wrapped and boxed." },
+        "shipped": { "title": "Shipped", "body": "Handed to India Post Speed Post." },
         "outForDelivery": { "title": "Out for Delivery", "body": "Your parcel is on the vehicle and will reach you today." },
         "delivered": { "title": "Delivered", "body": "Parcel handed over and payment collected." },
         "deliveredOnline": { "title": "Delivered", "body": "Parcel handed over to you." }

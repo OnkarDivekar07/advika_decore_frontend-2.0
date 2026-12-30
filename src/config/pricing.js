@@ -20,6 +20,15 @@ export const DELIVERY_CHARGE = 49;
 // the backend (COD_FEE) via usePricing().codFee.
 export const COD_FEE = 40;
 
+// Storefront switches. Delivery is now the India Post Speed Post charge for
+// the order's weight + address, GST included, computed by the backend when
+// the draft order is built (backend src/constants/speedPost.js) — there is
+// no free-delivery threshold, and the store is prepaid only for now. The COD
+// code (frontend and backend) is kept intact: flip COD_ENABLED back to true
+// to offer Cash on Delivery again.
+export const COD_ENABLED = false;
+export const FREE_DELIVERY_ENABLED = false;
+
 /**
  * Fallback-only version of the backend's calculateDeliveryCharge, using the
  * static defaults above. Prefer `usePricing().calculateDeliveryCharge`,

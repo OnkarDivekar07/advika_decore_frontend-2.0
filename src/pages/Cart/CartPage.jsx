@@ -23,6 +23,7 @@ import { getCategoryByLabel, getVoltageInfo } from '@/config/advikaAuto';
 import { useBrandPhone } from '@/hooks/useBrandPhone';
 import { buildProductPath } from '@/seo/seoUtils';
 import QuantityInput from '@/components/Product/QuantityInput';
+import { FREE_DELIVERY_ENABLED } from '@/config/pricing';
 
 export default function CartPage() {
   const { t, i18n } = useTranslation();
@@ -63,6 +64,10 @@ export default function CartPage() {
 
   const mrpTotal = cartItems.reduce((acc, item) => acc + (item.mrp ?? item.price) * item.quantity, 0);
   const savings = Math.max(0, mrpTotal - subtotal);
+  // Delivery (Speed Post, by weight + address) can only be priced once an
+  // address is chosen, so the cart shows the amount before delivery and the
+  // real charge is added at checkout (see FREE_DELIVERY_ENABLED).
+  const cartPayable = FREE_DELIVERY_ENABLED ? total : Math.max(0, total - deliveryCharge);
   const hasUnavailableItem = cartItems.some((item) => {
     const stock = getStockInfo({ stock: item.stock });
     return stock.quantity !== null && item.quantity > stock.quantity;
@@ -142,7 +147,7 @@ export default function CartPage() {
                 {t('advika.cartPage.titleLine1', 'SHOPPING')} <span className="text-advika-orange">{t('advika.cartPage.titleAccent', 'CART')}</span>
               </h1>
               <p className="aa-label text-[11.5px] text-advika-grey600">
-                {t('advika.cartPage.itemsSummary', { count: cartItems.reduce((a, i) => a + i.quantity, 0), total: formatPrice(total) ?? total })}
+                {t('advika.cartPage.itemsSummary', { count: cartItems.reduce((a, i) => a + i.quantity, 0), total: formatPrice(cartPayable) ?? cartPayable })}
               </p>
             </div>
 
@@ -257,13 +262,15 @@ export default function CartPage() {
                 )}
                 <div className="flex items-baseline justify-between text-[13px] text-advika-grey800">
                   <span>{t('advika.cartPage.shipping')}</span>
-                  {deliveryCharge > 0 ? (
+                  {!FREE_DELIVERY_ENABLED ? (
+                    <span className="text-[12px] font-semibold text-advika-grey700" data-testid="cart-delivery-at-checkout">{t('advika.cartPage.deliveryAtCheckout', 'Added at checkout')}</span>
+                  ) : deliveryCharge > 0 ? (
                     <span className="aa-mono text-[13.5px] text-advika-grey900">₹{formatPrice(deliveryCharge) ?? deliveryCharge}</span>
                   ) : (
                     <span className="aa-mono text-[12px] font-semibold text-advika-success">{t('advika.cartPage.free', 'FREE')}</span>
                   )}
                 </div>
-                {deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
+                {FREE_DELIVERY_ENABLED && deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
                   <p className="text-[12px] font-semibold text-advika-orange-dark">
                     {t('advika.cartPage.freeDeliveryNudge', 'Add ₹{{amount}} more for free delivery', { amount: formatPrice(freeDeliveryThreshold - subtotal) ?? freeDeliveryThreshold - subtotal })}
                   </p>
@@ -271,7 +278,7 @@ export default function CartPage() {
               </div>
               <div className="flex items-baseline justify-between border-t border-advika-border-light pt-3">
                 <span className="text-[16px] font-bold text-advika-chrome">{t('advika.cartPage.total', 'Total')}</span>
-                <span className="aa-mono text-[20px] font-semibold text-advika-chrome">₹{formatPrice(total) ?? total}</span>
+                <span className="aa-mono text-[20px] font-semibold text-advika-chrome">₹{formatPrice(cartPayable) ?? cartPayable}</span>
               </div>
               {hasUnavailableItem && (
                 <p className="flex items-center gap-1.5 text-[12px] font-semibold text-advika-danger">
@@ -341,7 +348,7 @@ export default function CartPage() {
       </main>
 
       {cartItems.length > 0 && (
-        <StickyActionBar eyebrow={t('checkout.total', 'Total')} value={`₹${formatPrice(total) ?? total}`}>
+        <StickyActionBar eyebrow={t('checkout.total', 'Total')} value={`₹${formatPrice(cartPayable) ?? cartPayable}`}>
           <button
             type="button"
             onClick={() => requireAuth(() => navigate('/checkout'))}

@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { FiCheckCircle, FiAlertCircle, FiRefreshCw } from 'react-icons/fi';
 import { formatDeliveryDate } from '@/utils/formatDeliveryDate';
 import { getNotServiceableMessage } from '@/utils/serviceabilityReason';
+import { COD_ENABLED } from '@/config/pricing';
 
 export default function ServiceabilityMessage({
   status,
@@ -60,6 +61,7 @@ export default function ServiceabilityMessage({
           return t('checkout.deliverable', 'We deliver to this pincode');
         })()}
         {showCodNote &&
+          COD_ENABLED &&
           data.codAvailable === false &&
           ` — ${t('checkout.codUnavailable', 'Cash on delivery not available here')}`}
       </p>

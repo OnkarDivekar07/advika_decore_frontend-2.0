@@ -16,6 +16,14 @@ const draftOrder = {
   orderItems: [{ id: 'i1', quantity: 1, price: 9, product: { name: 'Capsule Light' } }],
 };
 
+// COD is switched off on the live storefront (COD_ENABLED in
+// src/config/pricing.js) but its code is kept — these tests run with it
+// switched back on so that code stays covered. See PaymentPagePrepaidOnly.test.jsx
+// for the switched-off behaviour.
+vi.mock('@/config/pricing', async (importOriginal) => ({
+  ...(await importOriginal()),
+  COD_ENABLED: true,
+}));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { phone: '9999999999' } }) }));
 vi.mock('@/contexts/PricingContext', () => ({
   usePricing: () => ({ codFee: mockCodFee, freeDeliveryThreshold: 499 }),

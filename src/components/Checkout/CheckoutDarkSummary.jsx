@@ -10,6 +10,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatPrice } from '@/utils/productUtils';
 import { usePricing } from '@/contexts/PricingContext';
+import { FREE_DELIVERY_ENABLED } from '@/config/pricing';
 
 // `codFee` (optional): previews the flat COD charge on a draft order while
 // Cash on Delivery is selected. A placed COD order already carries its own
@@ -56,7 +57,12 @@ export default function CheckoutDarkSummary({ order, codFee: previewCodFee = 0 }
             </>
           )}
         </div>
-        {deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
+        {deliveryCharge > 0 && !FREE_DELIVERY_ENABLED && (
+          <p className="-mt-[5px] text-[11px] text-advika-grey600" data-testid="checkout-summary-speed-post">
+            {t('advika.checkout.speedPostNote', 'India Post Speed Post · by weight · GST included')}
+          </p>
+        )}
+        {FREE_DELIVERY_ENABLED && deliveryCharge > 0 && freeDeliveryThreshold > subtotal && (
           <p className="text-[12px] font-semibold text-advika-orange">
             {t('advika.cartPage.freeDeliveryNudge', 'Add ₹{{amount}} more for free delivery', { amount: formatPrice(freeDeliveryThreshold - subtotal) })}
           </p>

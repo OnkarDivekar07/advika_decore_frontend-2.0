@@ -33,6 +33,7 @@ import { getLocalized } from '@/utils/i18nUtils';
 import { getStockInfo, formatPrice } from '@/utils/productUtils';
 import { buildProductPath } from '@/seo/seoUtils';
 import { getVoltageInfo, getCategoryByLabel } from '@/config/advikaAuto';
+import { COD_ENABLED } from '@/config/pricing';
 
 function AdvikaProductCard({
   product,
@@ -212,7 +213,7 @@ function AdvikaProductCard({
             <span className="text-[9.5px] font-bold text-advika-success">-{discountPct}%</span>
           )}
         </div>
-        {!compact && (
+        {!compact && COD_ENABLED && (
           <span className="flex w-fit items-center gap-1 self-start rounded-sm border border-advika-success-border bg-advika-success-tint px-[6px] py-1">
             <Icon name="payments" size={dense ? 11 : 12} className="text-advika-success" />
             <span className={`aa-mono font-semibold text-advika-success-dark ${dense ? 'text-[8.5px]' : 'text-[9px]'}`}>{t(codLabelKey, codLabelDefault)}</span>
