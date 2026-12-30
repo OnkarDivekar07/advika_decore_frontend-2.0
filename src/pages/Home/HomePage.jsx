@@ -11,6 +11,7 @@ import AdvikaFooter from '@/components/Layout/AdvikaFooter';
 import LanguageModal from '@/components/Layout/LanguageModal';
 import { LandingStickyBar } from '@/components/Layout/StickyBar';
 import WhatsAppStrip from '@/components/Shared/WhatsAppStrip';
+import HomeHero from '@/components/Home/HomeHero';
 import AdvikaProductCard from '@/components/Product/AdvikaProductCard';
 import { fetchProducts } from '@/services/productsService';
 import { handleError } from '@/utils/errorHandler';
@@ -113,43 +114,8 @@ export default function HomePage() {
       <SlideMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main id="main-content" tabIndex={-1}>
-        {/* Hero */}
-        <section
-          className="relative overflow-hidden px-4 pb-[38px] pt-[44px]"
-          style={{
-            backgroundImage:
-              'radial-gradient(120% 70% at 60% 40%, rgba(249,115,22,.17) 0%, rgba(13,13,13,0) 62%), repeating-linear-gradient(115deg, #131313 0 8px, #171717 8px 16px)',
-          }}
-        >
-          <div className="relative z-10 flex flex-col gap-[17px]">
-            <span className="aa-label text-[10.5px] text-advika-orange" data-testid="landing-hero-eyebrow">
-              {getText('hero.eyebrow', i18n.language, t('advika.landing.eyebrow', 'TRUSTED BY 12,000+ DRIVERS'))}
-            </span>
-            <h1 className="aa-hero text-white" data-testid="landing-hero-headline">
-              {getText('hero.headlineLine1', i18n.language, t('advika.landing.headlineLine1', 'TRUCK LIGHTS'))}
-              <br />
-              <span className="text-advika-orange">
-                {getText('hero.headlineLine2', i18n.language, t('advika.landing.headlineLine2', 'BUILT FOR'))}
-              </span>
-              <br />
-              {getText('hero.headlineLine3', i18n.language, t('advika.landing.headlineLine3', 'THE HIGHWAY'))}
-            </h1>
-            <p className="max-w-[340px] text-[15px] text-[#d4d4d4]" data-testid="landing-hero-subhead">
-              {getText('hero.subhead', i18n.language, t('advika.landing.subhead'))}
-            </p>
-            <Link
-              to="/products"
-              className="mt-[2px] flex h-14 w-full items-center justify-center gap-[9px] rounded bg-advika-orange text-[15px] font-bold text-white"
-            >
-              {t('advika.landing.cta', 'SHOP NOW')} <span>→</span>
-            </Link>
-          </div>
-          {/* [ NIGHT HIGHWAY TRUCK PHOTO — FULL BLEED BEHIND ] — placeholder per design handoff; replace with real photography. */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[110px]"
-            style={{ backgroundImage: 'linear-gradient(180deg, rgba(13,13,13,0) 0%, #0d0d0d 80%)' }}
-          />
-        </section>
+        {/* Hero — rotating truck photos behind real text (see HomeHero.jsx) */}
+        <HomeHero />
 
         {/* Vehicle picker */}
         <section className="bg-white px-4 pb-7 pt-[26px]">

@@ -12,8 +12,15 @@ function prefersReducedMotion() {
     : false;
 }
 
-export function useHeroBanners() {
-  const [banners, setBanners] = useState([]);
+const NO_FALLBACK = [];
+
+// Options (both optional, defaults keep the original behaviour):
+//   fallback   — slides to show while no admin banners exist (or the fetch
+//                fails); pass a module-level constant so it stays stable.
+//   intervalMs — autoplay delay.
+export function useHeroBanners({ fallback = NO_FALLBACK, intervalMs = 3000 } = {}) {
+  const [fetched, setBanners] = useState([]);
+  const banners = fetched.length > 0 ? fetched : fallback;
   const [current, setCurrent] = useState(0);
   // Two independent reasons autoplay can be paused: the user is
   // hovering/focusing the banner (pauseHandlers below), or they've
@@ -33,9 +40,14 @@ export function useHeroBanners() {
 
   useEffect(() => {
     if (pause || isUserPaused || banners.length === 0) return;
-    const timer = setInterval(() => setCurrent(prev => (prev + 1) % banners.length), 3000);
+    if (banners.length < 2) return;
+    const timer = setInterval(() => setCurrent(prev => (prev + 1) % banners.length), intervalMs);
     return () => clearInterval(timer);
-  }, [pause, isUserPaused, banners.length]);
+  }, [pause, isUserPaused, banners.length, intervalMs]);
+
+  // If the slide count shrinks (admin banners replace the fallback), keep
+  // `current` in range.
+  const safeCurrent = banners.length > 0 ? current % banners.length : 0;
 
   // Tracks how many descendants currently have focus (a ref rather than a
   // boolean, since Tab-ing between the pagination dots fires blur-then-
@@ -52,7 +64,7 @@ export function useHeroBanners() {
 
   return {
     banners,
-    current,
+    current: safeCurrent,
     setCurrent,
     isPlaying: !isUserPaused,
     togglePlay: () => setIsUserPaused((v) => !v),
