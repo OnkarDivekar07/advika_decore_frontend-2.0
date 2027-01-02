@@ -11,6 +11,7 @@ import AdvikaFooter from '@/components/Layout/AdvikaFooter';
 import LanguageModal from '@/components/Layout/LanguageModal';
 import { LandingStickyBar } from '@/components/Layout/StickyBar';
 import HomeHero from '@/components/Home/HomeHero';
+import BestSellersSlideshow from '@/components/Home/BestSellersSlideshow';
 import AdvikaProductCard from '@/components/Product/AdvikaProductCard';
 import { fetchProducts } from '@/services/productsService';
 import { handleError } from '@/utils/errorHandler';
@@ -66,6 +67,10 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
+  const isDevanagari = ['hi', 'mr'].includes(i18n.language);
+  const bestSellersWords = t('advika.landing.bestSellers', 'Best sellers')
+    .split(' ')
+    .map((w, i) => (isDevanagari || i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)));
   const featureCategory = CATEGORIES.find((c) => c.feature);
   const gridCategories = CATEGORIES.filter((c) => !c.feature);
 
@@ -92,30 +97,50 @@ export default function HomePage() {
         {/* Hero — rotating truck photos behind real text (see HomeHero.jsx) */}
         <HomeHero />
 
-        {/* Vehicle picker */}
-        <section className="bg-white px-4 pb-7 pt-[26px]">
-          {/* 22px — the one section header on this page that isn't the
-              usual 26px (README: Landing.dc.html's vehicleTitle). */}
-          <h2 className="aa-section-title mb-[15px] text-advika-chrome" style={{ fontSize: 22, lineHeight: 1.1 }} data-testid="landing-vehicle-picker-title">
-            {getText('vehiclePicker.title', i18n.language, t('advika.landing.vehiclePickerTitle', 'What do you drive?'))}
-          </h2>
-          <div className="grid grid-cols-2 gap-[10px]">
-            {VEHICLE_CLASSES.map((cls) => (
-              <Link
-                key={cls.id}
-                to={`/vehicle/${cls.id}`}
-                className="flex min-h-[104px] flex-col items-center justify-center gap-[7px] border border-advika-border-light bg-advika-off-white px-[13px] py-[14px] text-center"
-                data-testid={`landing-vehicle-class-${cls.id}`}
+        {/* Best sellers — right under the hero. Title styled as a heavy
+            italic "// Best Sellers": last word orange, two slashes in front,
+            two-colour underline, black "See all" pill. */}
+        <section className="bg-white px-4 pb-[22px] pt-[26px]" data-testid="landing-best-sellers">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-[6px]">
+              <h2
+                className={`flex items-center gap-[10px] font-archivoBlack text-[30px] leading-none tracking-[-0.01em] text-[#171717] ${isDevanagari ? '' : 'italic'}`}
+                data-testid="landing-best-sellers-title"
               >
-                <Icon name={cls.icon} size={cls.iconSize} className="text-advika-orange" />
-                <span className="text-[15px] font-bold leading-[1.2] text-advika-chrome">
-                  {getText(`vehicleClass.${cls.id}.label`, i18n.language, t(`advika.vehicleClass.${cls.id}`))}
+                <span className="flex shrink-0 gap-[3px]" aria-hidden="true">
+                  <span className="h-[30px] w-[6px] -skew-x-[22deg] bg-advika-orange" />
+                  <span className="h-[30px] w-[6px] -skew-x-[22deg] bg-[#171717]" />
                 </span>
-                <span className="text-[10.5px] leading-[1.4] text-advika-grey700">
-                  {getText(`vehicleClass.${cls.id}.examples`, i18n.language, t(`advika.vehicleClass.examples.${cls.id}`))}
+                <span>
+                  {bestSellersWords.slice(0, -1).join(' ')}
+                  {bestSellersWords.length > 1 ? ' ' : ''}
+                  <span className="text-advika-orange">{bestSellersWords[bestSellersWords.length - 1]}</span>
                 </span>
-              </Link>
-            ))}
+              </h2>
+              <span className="ml-[22px] flex h-[3px] w-[150px]" aria-hidden="true">
+                <span className="h-full w-1/2 bg-advika-orange" />
+                <span className="h-full w-1/2 bg-[#171717]" />
+              </span>
+            </div>
+            <Link
+              to="/products"
+              className="shrink-0 rounded-full bg-[#171717] px-4 py-2 text-[12px] font-semibold text-white"
+              data-testid="landing-best-sellers-see-all"
+            >
+              {t('advika.landing.seeAll', 'See all')} →
+            </Link>
+          </div>
+          <BestSellersSlideshow />
+          <div className="grid grid-cols-2 gap-3" aria-busy={loadingProducts}>
+            {loadingProducts
+              ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton aspect-[3/4]" />)
+              : bestSellers.length > 0
+                ? bestSellers.map((p) => <AdvikaProductCard key={p.id} product={p} />)
+                : (
+                  <p className="col-span-full py-8 text-center text-sm text-advika-grey700">
+                    {t('homepage.noProducts', 'No products in this category.')}
+                  </p>
+                )}
           </div>
         </section>
 
@@ -193,24 +218,30 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Best sellers */}
-        <section className="bg-white px-4 pb-[22px] pt-[30px]">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <h2 className="aa-section-title text-advika-chrome">{t('advika.landing.bestSellers', 'Best sellers')}</h2>
-            <Link to="/products" className="text-[11px] font-semibold text-advika-orange-dark">
-              {t('advika.landing.seeAll', 'See all')} →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3" aria-busy={loadingProducts}>
-            {loadingProducts
-              ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton aspect-[3/4]" />)
-              : bestSellers.length > 0
-                ? bestSellers.map((p) => <AdvikaProductCard key={p.id} product={p} />)
-                : (
-                  <p className="col-span-full py-8 text-center text-sm text-advika-grey700">
-                    {t('homepage.noProducts', 'No products in this category.')}
-                  </p>
-                )}
+        {/* Vehicle picker */}
+        <section className="bg-white px-4 pb-7 pt-[26px]">
+          {/* 22px — the one section header on this page that isn't the
+              usual 26px (README: Landing.dc.html's vehicleTitle). */}
+          <h2 className="aa-section-title mb-[15px] text-advika-chrome" style={{ fontSize: 22, lineHeight: 1.1 }} data-testid="landing-vehicle-picker-title">
+            {getText('vehiclePicker.title', i18n.language, t('advika.landing.vehiclePickerTitle', 'What do you drive?'))}
+          </h2>
+          <div className="grid grid-cols-2 gap-[10px]">
+            {VEHICLE_CLASSES.map((cls) => (
+              <Link
+                key={cls.id}
+                to={`/vehicle/${cls.id}`}
+                className="flex min-h-[104px] flex-col items-center justify-center gap-[7px] border border-advika-border-light bg-advika-off-white px-[13px] py-[14px] text-center"
+                data-testid={`landing-vehicle-class-${cls.id}`}
+              >
+                <Icon name={cls.icon} size={cls.iconSize} className="text-advika-orange" />
+                <span className="text-[15px] font-bold leading-[1.2] text-advika-chrome">
+                  {getText(`vehicleClass.${cls.id}.label`, i18n.language, t(`advika.vehicleClass.${cls.id}`))}
+                </span>
+                <span className="text-[10.5px] leading-[1.4] text-advika-grey700">
+                  {getText(`vehicleClass.${cls.id}.examples`, i18n.language, t(`advika.vehicleClass.examples.${cls.id}`))}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
 
